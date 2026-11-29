@@ -1,5 +1,13 @@
 [
  {
+  "repo": "olimex-shield",
+  "number": 8,
+  "title": "Upgrade to scaffold v0.15.0: research is saved, never a blocker",
+  "body": "Runs `scaffold update --apply`: moves to scaffold v0.15.0, adding \"Research is saved, never a blocker\" to `AGENTS.md` and the role briefs, and moving the CI ref. Scaffold-managed files only; locally edited files that would lose content were kept. `scaffold check`: no failures. Earlier releases' manual upgrade steps, where any were pending, are not done here.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/olimex-shield/pull/8",
+  "merged_at": "2026-11-29T13:48:54Z"
+ },
+ {
   "repo": "scientific-research-scaffold",
   "number": 20,
   "title": "Release scaffold v0.15.0: research is saved, never a blocker",
@@ -790,13 +798,5 @@
   "body": "The person's requirement (2026-10-28): every question asked in these projects, by Claude, Codex or any other assistant, runs the Scientific Research RAG tool, and specialists join only where the tool's pipeline routes them.\n\n- **Retrieval first, for every question.** `AGENTS.md`, `COORDINATION.md` and `templates/AGENTS.block.md` replace \"Retrieval before search\". The rule now covers every question or task, including questions about the repository's own code: retrieve, then inspect the checkout, which stays the source of truth. A reply that only approves or answers the agent's own question continues the earlier request.\n- **The tool picks the specialist.** The lead calls `pipeline__profile_route` and brings in only the research roles and the specialist it returns, following its guidance. With no specialist named, the lead answers alone. Building roles are still chosen by the kind of task.\n- `templates/specialist.example.md` now points to the \"retrieval-first\" rule.\n- Bumps to 0.10.0: `VERSION`, `CHANGELOG.md`, `CITATION.cff`.\n\nTests: `python3 -m unittest discover tests` (12 pass; the retrieval test now checks the new wording in all three files).\n\nAfter merging, tag v0.10.0 so the scaffold can move its `agents` submodule off v0.8.0.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
   "url": "https://github.com/polarizetech/scientific-research-agents/pull/4",
   "merged_at": "2026-10-28T18:23:06Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 16,
-  "title": "Harden repos__propose_files and allow a dedicated GitHub token",
-  "body": "Prepares the `repos__` tools for use from a chat client (Open WebUI) whose model may have read untrusted text, such as paper passages or web pages.\n\n## What changes\n\n- **`repos__propose_files` refuses dangerous paths** before anything is cloned:\n  - Any path with a `.git` component. Writing `.git/config` can set `core.fsmonitor` or similar settings, so the next `git add` would run a program on the host.\n  - `.github/workflows/` and `.github/actions/`. A workflow on a pushed branch runs with the repository's secrets before anyone reviews the PR.\n  - Writing through a symbolic link.\n  - Paths are compared case-insensitively, since macOS would place `.GitHub/Workflows/x.yml` inside `.github/workflows/`.\n- **Every git command** runs with `core.hooksPath=/dev/null` and `core.fsmonitor=false`. Credentials come explicitly from `gh auth git-credential`, so the tool no longer depends on the host's global git config.\n- **`GITHUB_MCP_TOKEN_FILE`** (optional) gives the tool its own token, for example a fine-grained token limited to chosen repositories with Contents and Pull requests read/write and no Workflows permission. It is passed to `gh` and git as `GH_TOKEN`, and errors name the file, never the token. Without it, behaviour is unchanged: `gh`'s login is used.\n- **`repos__auth_status`** reports the credential source (`gh login` or `GITHUB_MCP_TOKEN_FILE`) and the protected paths.\n- **Docs:** `config/rag.env.example` and `docs/mcp-clients.md` describe the token file and the protected paths. They also note the remaining exposure: a workflow that already runs on every push still runs proposed code with whatever secrets it can reach, so deploy secrets belong in GitHub environments that require approval.\n\n## Testing\n\n- 15 new tests: rejected and allowed paths, refusing symlinks, path checks running before any command, token-file handling and errors, and the git hardening flags.\n- The full suite passes locally (325 tests). Ruff is clean.\n- Checked with a fake token that `gh auth git-credential` returns `GH_TOKEN`.\n- The running gateway serves this code. `repos__auth_status` and `repos__list_repositories` work. `propose_files` has not been run against a real repository.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/16",
-  "merged_at": "2026-10-28T18:20:58Z"
  }
 ]
