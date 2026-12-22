@@ -1,6 +1,14 @@
 [
  {
   "repo": "polarize-ui",
+  "number": 30,
+  "title": "feat: add the Phosphor headphones icon to the sprite",
+  "body": "Adds `ph-headphones` (Phosphor duotone, MIT, path copied verbatim from phosphor-icons/core) to `icons/polarize-icons.svg` and lists it in `tokens.json`. For a solo control beside `ph-speaker-slash`.\n\nNot breaking: nothing renamed or removed. `dev_check.py` 481/481; `api_surface.py --removed` clean.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/polarize-ui/pull/30",
+  "merged_at": "2026-12-22T14:03:02Z"
+ },
+ {
+  "repo": "polarize-ui",
   "number": 29,
   "title": "feat: settings dock and menu components",
   "body": "Adds a low-profile control dock and a tabbed settings panel, in the warm dark theme, for tools whose whole view is a visualisation.\n\n- **CSS** (`controls.css`): `.ui-dock`, `.ui-dock__btn` (+ `--primary`), `.ui-menu` with tabs, rows, labels, selects, notes, readouts, and a scoped style for `SegmentedButtons` inside the menu. Tokens only, frosted with `backdrop-filter`.\n- **React** (`controls.tsx`): `SettingsDock`, `DockButton`, `DockIcon`, `SettingsMenu` (tablist with arrow-key roving focus), `MenuSwitch`, `MenuField`, `MenuSelect`, `MenuReadouts`. Reuses `Toggle` and `SegmentedButtons`; `Toggle` gains an optional `aria-label`.\n- **Stories**: `General UI / Settings menu` (Playground, Menu Open Main, Menu Open Input, Closed, Muted) on a synthetic decorative backdrop, with generic placeholder labels and values only.\n\nNot breaking: additive only, no class, prop or export renamed or removed.\n\nChecks: `dev_check.py` 481/481, `tsc -p .` clean, `api_surface.py --removed` empty.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
@@ -742,14 +750,6 @@
   "body": "Adds `mixer: \"sigma-delta\"` to `math__audio_mix`, run by polarity-calculator's new v5 audio engine (`apps/polarity-explorer/v5/engine/engine.py`). The engine keeps the same list / run / ledger interface, so sign and voltage runs work unchanged.\n\n- **`provider: \"ideal\"`:** the exact sigma-delta loop (Julia and Python bit-identical) with physical threshold jitter. On 5 s of the super-8 full mix, the rebuilt sound scores 33.0 dB SI-SDR, against 16.7 dB for v17's decoder.\n- **`provider: \"ngspice\"`:** v17's BJT circuit with every noise (thermal, shot, channel white, 1/f, telegraph) generated from the physical draw and played in from files. Slow; the engine caps it at 2 s.\n- **Results:** each channel reports the rebuild scores, flip rates and the polarity-only edge reading (edge energy and departure spectra against the key-only twin). Each run is logged.\n\nThe example config now points `calculators.audio_mixer` at the engine.\n\nVerified: ruff, format, pyright, `pytest --cov` (453 passed, 1 skipped by design); a sigma-delta and a sign run through the configured command.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
   "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/32",
   "merged_at": "2026-11-05T00:26:15Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 31,
-  "title": "math__audio_mix: run audio (local or Spaces) through the polarity-calculator mixers",
-  "body": "Adds `math__audio_mix`, so a chat can run existing audio through polarity-calculator's nonlinear mixer.\n\n- **`action=list`:** every audio file in the Spaces snapshots dataset-fetch reads (23 snapshots, about 2,000 files when written). `match` narrows the list.\n- **`action=run`:** a Spaces file (`spaces` ref + `path`) or a local file (full path) through either mixer.\n  - Sign mixer: C1's derived flip checks from the file's own signs, and peaks against the key-only twin.\n  - Voltage mixer, `engine=calculator`: the calculator's equations (diode, diode_r, tanh, poly or sign) at `full_scale` volts, with input noise `sigma`.\n  - Voltage mixer, `engine=ngspice`: ngspice solves a circuit (diode_r, detector, tanh, poly, or your own netlist), fed the noisy input from a file. Instantaneous circuits are cross-checked sample by sample against the calculator.\n  - Settle (the edge-of-chaos gain) is on by default. All noise comes from a fresh physical entropy-fetch draw.\n- **`action=ledger`:** the calculator's run log (every run's settings, checks and numbers) as a table, to compare designs.\n\nThe calculator runs as a configured command (`calculators.audio_mixer`). Arguments are validated and passed as a list, with no shell. Audio and outputs stay on the machine.\n\nVerified: ruff, format, pyright, `pytest --cov` (452 passed, 1 live test skipped by design).\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/31",
-  "merged_at": "2026-11-04T23:35:18Z"
  },
  {
   "repo": "polarize-ui",
