@@ -1,5 +1,21 @@
 [
  {
+  "repo": "scientific-research-scaffold",
+  "number": 27,
+  "title": "Release v0.21.0: tools keep release notes in git, not CHANGELOG.md",
+  "body": "A tool's release notes are its annotated `vX.Y.Z` tag message, published as the host's release (Forgejo for a private repo, GitHub for a public one).\n\n- `scaffold check` no longer requires `CHANGELOG.md` or a version heading; new tools get no `CHANGELOG.md`.\n- Tool rule, `PROTOCOL.md`, `ADOPTING.md` and template text reworded; `UPGRADING.md` has the v0.21.0 steps.\n- The scaffold's own `CHANGELOG.md` is removed; tests check `UPGRADING.md` and `CITATION.cff` against `SCAFFOLD_REF` instead.\n- Pairs with polarizetech/adaptive-preregistration#8 (release-check reads the tag message).\n\nChecks: 115 tests OK (4 skipped) with agents/ at its pinned commit; a new tool passes `scaffold check` with no changelog.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/scientific-research-scaffold/pull/27",
+  "merged_at": "2026-12-23T18:43:02Z"
+ },
+ {
+  "repo": "adaptive-preregistration",
+  "number": 8,
+  "title": "Tools keep release notes in the tag, not CHANGELOG.md",
+  "body": "A tool release's notes are its annotated `vX.Y.Z` tag message, published as the host's release (Forgejo for a private repo, GitHub for a public one). No `CHANGELOG.md`.\n\n- `release-check` reads the tag message, or `--notes FILE` before tagging; the PATCH and Benches rules read it.\n- `TOOL_VERSIONING.md`, `instructions.md`, `module.json` reworded; tags use `--cleanup=verbatim` so `###` headings survive.\n- The kit's own `CHANGELOG.md` is removed; v0.10.0 onward are GitHub releases.\n\n**Behaviour in installed projects:** after `kit_ap update`, `release-check` no longer requires `CHANGELOG.md`.\n\nChecks: 62 tests pass, ruff clean.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/adaptive-preregistration/pull/8",
+  "merged_at": "2026-12-23T18:41:42Z"
+ },
+ {
   "repo": "polarize-ui",
   "number": 30,
   "title": "feat: add the Phosphor headphones icon to the sprite",
@@ -734,22 +750,6 @@
   "body": "Adds two built-in tools over sky-clock's new sun-sight routes (polarizetech/sky-clock#16), so a client can measure the Sun from a stick and its shadow and locate itself from that.\n\n## Tools\n\n- **`sky__measure`** (`/api/measure`): a plumbed stick and its shadow (length and bearing, or the tip's east and north offsets) give the Sun's altitude and azimuth, with the triangle's legs and residual.\n- **`sky__locate`** (`/api/locate`): the Sun's altitude and azimuth (or the stick, shadow and bearing) at a UTC time give the places that see the Sun there (up to two), each with its local apparent and mean solar time and how many km it moves per 0.1° of measuring error and per second of clock error.\n\n## `ask`\n\n- **Runs a sight from plain words.** \"Where am I? A 1 m stick casts a 2.69 m shadow pointing 32° at 2026-11-04T22:00Z\" returns 48.290, −123.059, local solar time 14:04:10, about 12 km per 0.1°.\n- **Gives both places when there are two.** \"the sun is 5 degrees up at azimuth 0 at 2026-06-21T12:00Z\" returns the far south at noon and the Arctic at midnight.\n- **Says what is missing,** such as the shadow's bearing.\n- **Ignores unrelated \"locate\" requests** (\"locate the paper on bee dances\").\n- **Skips passage retrieval** for a sight, as for a sky key.\n\n## Also\n\n`jd_iso` now rounds to the nearest second instead of truncating (21:59:59.9999 read 21:59:59), which also affects `sky__key`'s event times.\n\n## Checks\n\n- `tests/test_sky_sight.py`: the sight parser (five phrasings, things it must leave alone, missing parts), arranging sky-clock's answer, and `ask` with a sight and with a missing bearing. Live tests run with `SKY_CLOCK_LIVE=1`.\n- Built-in tool count 18 → 20.\n- 466 passed with the live tests against sky-clock on this Mac; ruff check and format are clean.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
   "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/35",
   "merged_at": "2026-11-05T11:25:50Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 33,
-  "title": "math__audio_mix: mixer=surprise (surprise-only polarity from polarity-calculator v5)",
-  "body": "Adds `mixer=surprise` to `math__audio_mix`: the polarity-calculator v5 engine's surprise-only polarity mixer (song treated as noise; polarities of its edges and differences; a loop at the edge of chaos keeps only what it fails to predict; rebuilt from those alone with controls). New arguments are range-checked and passed as an argument list.\n\nTests: ruff, pyright, 454 passed.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/33",
-  "merged_at": "2026-11-05T11:08:33Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 32,
-  "title": "math__audio_mix: the sigma-delta loop through polarity-calculator's v5 engine",
-  "body": "Adds `mixer: \"sigma-delta\"` to `math__audio_mix`, run by polarity-calculator's new v5 audio engine (`apps/polarity-explorer/v5/engine/engine.py`). The engine keeps the same list / run / ledger interface, so sign and voltage runs work unchanged.\n\n- **`provider: \"ideal\"`:** the exact sigma-delta loop (Julia and Python bit-identical) with physical threshold jitter. On 5 s of the super-8 full mix, the rebuilt sound scores 33.0 dB SI-SDR, against 16.7 dB for v17's decoder.\n- **`provider: \"ngspice\"`:** v17's BJT circuit with every noise (thermal, shot, channel white, 1/f, telegraph) generated from the physical draw and played in from files. Slow; the engine caps it at 2 s.\n- **Results:** each channel reports the rebuild scores, flip rates and the polarity-only edge reading (edge energy and departure spectra against the key-only twin). Each run is logged.\n\nThe example config now points `calculators.audio_mixer` at the engine.\n\nVerified: ruff, format, pyright, `pytest --cov` (453 passed, 1 skipped by design); a sigma-delta and a sign run through the configured command.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/32",
-  "merged_at": "2026-11-05T00:26:15Z"
  },
  {
   "repo": "polarize-ui",
