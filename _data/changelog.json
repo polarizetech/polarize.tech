@@ -1,5 +1,37 @@
 [
  {
+  "repo": "olimex-shield",
+  "number": 12,
+  "title": "Sort imports the same with or without a local sessions/ folder",
+  "body": "- `pyproject.toml`: ruff took the gitignored `sessions/` recordings folder for a first-party module, so `ruff check` failed locally and passed in CI. `sessions` is now pinned as third-party, which is how CI already sorts it.\n- `tests/test_contract.py`: fix a stale docstring.\n\nNo output changed.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/olimex-shield/pull/12",
+  "merged_at": "2027-01-02T14:04:58Z"
+ },
+ {
+  "repo": "olimex-shield",
+  "number": 11,
+  "title": "Upgrade to scaffold v0.21.0: release notes replace the changelog files",
+  "body": "- `kit_ap` 949f0cd → f4c5613, plus its `tool-versioning` module (`TOOL_VERSIONING.md`, `release-check`)\n- Scaffold v0.15.0 → v0.21.0\n- The root and extension `CHANGELOG.md` files are gone. Notes are tag messages, published as GitHub releases. The contract tests, docs and comments follow.\n- CI runs `release-check`. CI's shallow checkout has no tags, so there it checks the version and its mirrors, not the tag.\n\nNo output changed.\n\n## Draft notes for the next release\n\nCarried over from the changelog's Unreleased section:\n\n### Added\n- `Context.timed_samples_for`: the live ring's tail with each sample's board `t_us` and the newest sample's arrival time, so an extension can time events on the board's clock.\n\n### Changed\n- `TOOL.toml` no longer lists consumers. This tool is public and doesn't track who uses it or anything personal (scaffold v0.18.0, kit `TOOL_VERSIONING.md` §4); users pin a `vX.Y.Z` tag. No output changed.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/olimex-shield/pull/11",
+  "merged_at": "2027-01-02T14:00:55Z"
+ },
+ {
+  "repo": "olimex-shield",
+  "number": 7,
+  "title": "Beats on the board's own clock (t_us), follow-up to #6",
+  "body": "Follow-up to #6, which merged before this commit was pushed. Owner's choice: \"Yes, board clock\".\n\n**What this does**\n- The bridge keeps each sample's board `t_us` beside its value (`tbuf`, trimmed with the ring) and gives extensions `Context.timed_samples_for(body)` → `{samples, t_us, arrived}`, read under one lock. Live source only.\n- `GET /beats` now reports each beat by the **board's own stamp** on its R-peak sample (`t_us`). `rr_s` is the board-clock difference between two beats' stamps and `behind_newest_s` the board-clock time from the beat to the newest sample, both correct when the counter rolls over at 2**32. The top level adds `newest_t_us`, `newest_arrived` (host) and `clock`. Fields `t` and `age_s` are gone.\n- A board that sends no `t_us` gets a 409. Nothing falls back to the host clock.\n- Beats stay raw (AGENTS.md \"Beats are reported raw: never moved, never removed\", owner, 2026-11-26). Every processing step is listed in `extensions/beats/README.md`.\n\n**Checks:** `extensions/beats/dev_check.py` 7/7 (adds a counter-rollover test and a no-`t_us` 409 test), `scripts/check.py` passes, `ruff check` and `ruff format --check` are clean. Live on the owner wearing the shield, 60 s on the board clock: 102 beats, median R-R 0.560 s, delay at first sight median 0.17 s, longest 0.29 s, none seen once and dropped, one R-R of 1.13 s (probably a missed beat, reported raw).\n\n**What's left**\n- The detector sometimes reports a beat stamped slightly before the previous one, and occasionally reports a beat once and not again. Both are reported raw. Whether to change the detector is the owner's call (it stays Elgendi 2013 as cited).\n- Electrode contact drops out often (the ECG check goes to \"unusable\"). Start `POST /record` at the start of a session so there is a raw record to correct afterwards.\n- Neither `olimex-shield-ext-beats` 0.1.0 nor the core `Context` addition (under `[Unreleased]`) is released yet. Tag after merge.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/olimex-shield/pull/7",
+  "merged_at": "2027-01-02T13:53:31Z"
+ },
+ {
+  "repo": "olimex-shield",
+  "number": 10,
+  "title": "Update locked dependencies and CI actions",
+  "body": "- `uv.lock`: `uv lock --upgrade` (ruff 0.17.8, mne-bids 0.21.0 and indirect packages)\n- CI: checkout v7, setup-python v7, setup-node v7, Node 20 (end-of-life) → 24\n- docs-site workflow v0.2.1 → v0.3.0; it only runs on `main`, so this PR's CI does not exercise it\n\nNo runtime dependency or output changes. `scripts/check.py`, `ruff check` and `ruff format --check` pass locally with the updated lock.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "url": "https://github.com/polarizetech/olimex-shield/pull/10",
+  "merged_at": "2027-01-02T13:50:42Z"
+ },
+ {
   "repo": "polarize-ui",
   "number": 33,
   "title": "feat: drop a loose card on a wire to put it in",
@@ -712,44 +744,12 @@
   "merged_at": "2026-11-10T21:25:29Z"
  },
  {
-  "repo": "retrieval-augmented-generation",
-  "number": 41,
-  "title": "Route motion, friction and drag questions to classical-mechanics",
-  "body": "Routing for the new `classical-mechanics` specialist (polarizetech/polarize-agents, the companion PR).\n\n**Anchor words:** friction, frictional, drag, incline, inclined, kinematics, tribology, stick-slip, restitution, projectile(s), free-body, coefficient-of-friction.\n\n**Guarded words:**\n- \"drag\" doesn't count beside \"drop\", so drag-and-drop UI questions stay out.\n- \"terminal\" counts only with \"velocity\".\n- \"ramp\" counts only beside something that moves on it (ball, block, cart, cylinder, roll, slide), so ramp signals stay with signal-processing.\n\n**Left out alone:** \"energy\", \"motion\", \"force\", \"momentum\" and \"rolling\". Neural, plasma, signal and optimizer questions use them too.\n\n**Tests:**\n- New: `test_classical_mechanics_routes_motion_not_ui_signals_or_optimisers`, with five positive routes and four negatives.\n- The full suite passes (495), as do ruff and pyright.\n\n**Checked against the real briefs:**\n\n| Question | Specialist |\n|---|---|\n| \"physics and conservation/transfer of energy, ramp and drag dynamics, motion and friction\" | classical-mechanics |\n| \"Build an Arduino rig with a photodiode to time a ball rolling down a ramp\" | macgyver |\n| \"Generate a ramp signal and compute its FFT\" | signal-processing |\n| \"Implement drag and drop in the web app\" | none |\n| A spheromak merging question | plasma-toroids |\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/41",
-  "merged_at": "2026-11-10T15:18:15Z"
- },
- {
   "repo": "polarize-ui",
   "number": 9,
   "title": "docs: sync the Claude Design System copy to v0.6.7",
   "body": "Brings `claude-design-system/` in line with the published Polarize UI Design System artifact, which was just updated from v0.6.2 to v0.6.7.\n\n- `project/`: the stylesheet now carries the panel stack, dashboard frames and navbar; `tokens.json` says v0.6.7 (no token values changed between the two tags); `design-system.json` records the update. Every file now matches the published system byte for byte.\n- `build_tokens.py` / `build_docs.py`: find the repo from their own location (no absolute path), take the version from `package.json`, keep `createdOnFiles`, and write the Cover and Navbar cards as published, so a rebuild no longer reverts them.\n- Not breaking: the folder is not in `package.json` `files`; no export, class, token or entry point changes. `python3 dev_check.py`: 587/587 passed.\n\nMerging releases a patch, as every push to `main` does.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
   "url": "https://github.com/polarizetech/polarize-ui/pull/9",
   "merged_at": "2026-11-10T13:50:42Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 40,
-  "title": "Route DIY rig questions to the macgyver specialist",
-  "body": "Adds routing for the new `macgyver` profile ([polarizetech/polarize-agents#9](https://github.com/polarizetech/polarize-agents/pull/9)) to `SPECIALIST_TERMS`.\n\n- **Anchors**: macgyver, diy, arduino, esp32, breadboard, homemade, household, makeshift, photodiode, contact-mic, plasma-ball and plasma-globe.\n- **Word pairs**: plasma + ball and plasma + globe also count, the way bone + conduction does, because people write them with a space.\n- **Left out**: plasma, coil, mixer and signal on their own, so spheromak and mixing-maths questions keep their specialists.\n\nTest: `test_macgyver_routes_diy_rigs_not_plasma_physics_or_mixing_maths`. Full suite: 494 passed, 2 skipped; ruff is clean.\n\nChecked against the real briefs (polarize-agents on the profile branch):\n- The user's plasma-ball mixer and pickup questions and an Arduino magnetometer question → `macgyver`.\n- Counter-helicity spheromaks → `plasma-toroids`.\n- Cubic intermodulation → `nonlinear-signal-mixing`.\n- Noise classification → `noise-engineering`.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/40",
-  "merged_at": "2026-11-10T13:36:42Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 38,
-  "title": "Route spheromak and FRC questions to the plasma-toroids specialist",
-  "body": "Adds anchor terms for the `plasma-toroids` overlay profile: spheromak(s), FRC(s), field-reversed, co-/counter-helicity, compact-toroid, plasmoid(s), toroid(s), theta-pinch.\n\n\"toroidal\" and \"helicity\" alone are deliberately left out, so questions about toroidal manifolds (e.g. grid cells) keep the general route.\n\n- New test: `test_plasma_toroids_routes_spheromaks_and_frcs_not_grid_cell_tori`\n- `tests/test_agent_profiles.py`: 11 passed; ruff check and format clean.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/38",
-  "merged_at": "2026-11-09T20:26:06Z"
- },
- {
-  "repo": "retrieval-augmented-generation",
-  "number": 39,
-  "title": "ask: send clients a compact brief to answer from",
-  "body": "## Why\n`ask` replies were long and unhelpful: each passage appeared twice (`results` and `relay_full`), and the model was told to paste `relay` verbatim instead of answering.\n\n## What\n- **`research_mcp/brief.py`** builds the client-facing brief:\n  - each passage appears once, with its evidence id, source and score;\n  - a **coverage** level from the best reranker score: strong ≥ 1, partial ≥ −1, weak below that, none;\n  - the specialist's name and guidance;\n  - `found`/`next`/`for_you` lists and the main limit;\n  - **`answer_format`**: bottom line, up to five key points each citing an evidence id, gaps, and sources. When coverage is weak or none, the reply says so first.\n- **Gateway:** `ask` replies are recorded in full in the call log, and the client gets the compact brief. `detail=\"full\"` returns the old shape.\n- **`ask()`** adds a structured `summary` to its reply; nothing else in it changes.\n- The server instructions, the `ask` description and `docs/mcp-clients.md` are updated.\n\nOn this morning's real bone-conduction reply, the client payload drops from 12.9k to 8.1k characters.\n\n## Tests\n492 passed. New tests cover coverage levels, single-copy passages, research runs and pass-through. The hub gateway test now checks that a needs-decision choice reaches the person through `for_you`.\n\nNot changed: a finished research run still returns its own `relay` and `answer`.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-  "url": "https://github.com/polarizetech/retrieval-augmented-generation/pull/39",
-  "merged_at": "2026-11-09T14:04:34Z"
  },
  {
   "repo": "polarize-ui",
